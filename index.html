@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trivial</title>
+<style>
+:root{--bg:#10142b;--card:#1a1f40;--line:#2c3263;--tx:#f5f6ff;--mut:#9ba2d0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*:before,*:after{box-sizing:inherit}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Georgia,"Palatino Linotype",serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:2.2rem;margin:.3em 0 .1em;text-align:center;letter-spacing:.02em}
+.sub{text-align:center;color:var(--mut);margin:0 0 20px}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:0 auto 22px;max-width:260px}.bar i{flex:1}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:13px 18px;background:#f5c542;color:#1b1630;font-weight:700;font-size:1.05rem}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.sec{background:var(--card);color:var(--tx);border:1px solid var(--line)}
+.cnt{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+.cnt button{width:54px;padding:10px}.cnt button.on{background:#f5c542;color:#1b1630}
+input{width:100%;font:inherit;font-size:1.05rem;padding:13px;margin-bottom:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+.err{color:#ff8a8a;min-height:1.3em;text-align:center;margin:4px 0 10px}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.p{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--card);border:2px solid var(--line);min-width:0}
+.p.act{border-color:#f5c542;box-shadow:0 0 0 3px rgba(245,197,66,.25)}
+.p b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.p small{color:var(--mut)}
+.p div{min-width:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+.turn{font-size:1.3rem;margin:0 0 14px}
+.die{width:96px;height:96px;border-radius:22px;margin:0 auto 16px;background:#444a7a;display:grid;place-items:center;font-size:2.4rem;transition:background .08s;border:3px solid rgba(255,255,255,.35)}
+.cat{display:inline-block;padding:5px 14px;border-radius:99px;font-weight:700;color:#14142a;margin-bottom:12px}
+.q{font-size:1.25rem;line-height:1.4;margin:0 0 16px}
+.opts{display:grid;gap:9px}
+.opts button{background:var(--bg);color:var(--tx);border:2px solid var(--line);text-align:left;font-weight:400}
+.opts button.ok{background:#1f7a46;border-color:#4ade80}.opts button.ko{background:#8a2b38;border-color:#ff8a8a}
+.res{margin:14px 0 4px;font-size:1.1rem}
+.hide{display:none!important}
+#lvl button{width:auto;padding:10px 16px}
+.tools{display:flex;gap:8px;justify-content:center;margin-bottom:14px}.tools button{padding:9px 14px;font-size:.95rem}
+#win{position:fixed;inset:0;z-index:5;background:rgba(10,12,30,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#win .c{font-size:clamp(1.6rem,7vw,2.6rem);color:#f5c542;letter-spacing:.06em;margin:0}
+#win .n{font-size:clamp(3rem,18vw,7rem);font-weight:700;line-height:1.05;margin:.15em 0 .3em;word-break:break-word;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+#fx{position:fixed;inset:0;z-index:6;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#win .n{animation:none}}
+.modes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}.modes button{padding:10px 14px;font-size:.95rem}.modes button.on{background:#f5c542;color:#1b1630}
+.note{color:#f5c542;margin:0 0 12px;line-height:1.4}
+.p.outp{opacity:.45}
+.code{font-size:2.4rem;letter-spacing:.3em;text-align:center;margin:.2em 0;font-weight:700;color:#f5c542}
+.lb{list-style:none;padding:0;margin:0 0 12px}.lb li{padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.rk{width:100%;border-collapse:collapse;margin:8px 0}.rk td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}.rk td:first-child{width:2.2em;color:var(--mut)}.rk td:last-child{text-align:right;color:var(--mut)}.rk tr.me td{color:#f5c542;font-weight:700}
+#rkw{margin-top:26px}#rkw h2{font-size:1.2rem;text-align:center;margin:0 0 6px}
+#wrk{width:min(420px,100%);background:rgba(26,31,64,.85);border-radius:14px;padding:8px 12px;margin-bottom:18px}#wrk .sub{margin:8px 0}
+#win{overflow:auto}
+</style></head><body>
+<main>
+<h1>Trivial</h1>
+<div class="bar" id="bar"></div>
+<div class="tools"><button class="sec" id="snd" aria-pressed="true">🔊 Audio: sí</button></div>
+
+<section id="setup">
+<div class="modes" id="modes"></div>
+<div class="err" id="err"></div>
+<div id="mLocal">
+<p class="sub">¿Cuántos jugáis?</p>
+<div class="cnt" id="cnt"></div>
+</div>
+<div id="lvBox">
+<p class="sub">Dificultad de las preguntas</p>
+<div class="cnt" id="lvl"></div>
+</div>
+<div id="mLocal2">
+<div id="names"></div>
+<button id="go" style="width:100%">Empezar partida</button>
+</div>
+<div id="mHost" class="hide">
+<div id="hform">
+<input id="hn" maxlength="14" placeholder="Tu nombre" aria-label="Tu nombre">
+<button id="mk" style="width:100%">Crear sala</button>
+</div>
+<div id="room" class="hide">
+<p class="sub">Código de la sala</p>
+<p class="code" id="code"></p>
+<p class="sub">Pásalo a tus amigos: lo escriben en «Unirme a una sala».</p>
+<ul class="lb" id="lobby"></ul>
+<p class="sub" id="lbh"></p>
+<button id="hgo" style="width:100%">Empezar partida</button>
+</div>
+</div>
+<div id="mJoin" class="hide">
+<div id="jform">
+<input id="jc" maxlength="5" placeholder="Código de la sala" aria-label="Código de la sala" autocapitalize="characters" autocomplete="off">
+<input id="jn" maxlength="14" placeholder="Tu nombre" aria-label="Tu nombre">
+<button id="jb" style="width:100%">Unirme</button>
+</div>
+<div id="jwait" class="hide">
+<p class="sub">Estás dentro de la sala. Esperando a que el anfitrión empiece la partida…</p>
+<ul class="lb" id="jl"></ul>
+</div>
+</div>
+<p class="sub" id="wd" style="margin:14px 0 0;font-size:.9rem"></p>
+<div id="rkw">
+<h2>🏆 Ranking de txapeldunes</h2>
+<div id="rkBox"></div>
+<div class="tools"><button class="sec" id="rkClr">Borrar ranking</button></div>
+</div>
+</section>
+
+<section id="game" class="hide">
+<div class="pl" id="pl"></div>
+<div class="panel">
+<div id="rollBox">
+<p class="turn" id="turn"></p>
+<p class="note hide" id="note"></p>
+<p class="note hide" id="tbn">⚔️ Desempate: los finalistas responden una pregunta. Quien falle queda eliminado/a (salvo que fallen todos).</p>
+<div class="die" id="die">?</div>
+<button id="roll">Tirar el dado</button>
+</div>
+<div id="qBox" class="hide">
+<span class="cat" id="catL"></span>
+<p class="q" id="qt"></p>
+<div class="tools"><button class="sec" id="rep">🔊 Repetir</button><button id="mic">🎤 Responder por voz</button></div>
+<p class="sub" id="heard" style="min-height:1.4em;margin:0 0 12px"></p>
+<div class="opts" id="opts"></div>
+<p class="res hide" id="res"></p>
+<button id="next" class="hide">Siguiente jugador</button>
+</div>
+</div>
+<div class="tools" style="margin-top:14px"><button class="sec" id="quit">Salir de la partida</button></div>
+</section>
+</main>
+
+<div id="win" class="hide">
+<p class="c">🏆 TXAPELDUN 🏆</p>
+<p class="n" id="wn"></p>
+<div id="wrk"></div>
+<button id="again">Jugar de nuevo</button>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+const C=[["Geografía","#3b82f6"],["Entretenimiento","#ec4899"],["Historia","#facc15"],["Arte y Literatura","#a16207"],["Ciencias y Naturaleza","#22c55e"],["Deportes","#f97316"]];
+// pregunta|correcta|falsa|falsa|falsa
+const Q=[
+["¿Capital de Australia?|Canberra|Sídney|Melbourne|Perth","¿Río más largo de España?|Tajo|Ebro|Duero|Guadalquivir","¿Qué país tiene forma de bota?|Italia|Grecia|Portugal|Chile","¿En qué continente está Egipto?|África|Asia|Europa|Oceanía","¿Cuál es el mayor desierto cálido del mundo?|Sahara|Gobi|Kalahari|Atacama","¿Capital de Canadá?|Ottawa|Toronto|Vancouver|Montreal","¿Cuál es la montaña más alta del mundo?|Everest|K2|Kilimanjaro|Mont Blanc","¿Qué océano baña la costa este de Estados Unidos?|Atlántico|Pacífico|Índico|Ártico"],
+["¿Quién dirigió «Titanic»?|James Cameron|Steven Spielberg|Ridley Scott|Christopher Nolan","¿Cómo se llama el joven mago de Hogwarts?|Harry Potter|Merlín|Gandalf|Percy Jackson","¿Qué grupo cantaba «Bohemian Rhapsody»?|Queen|The Beatles|ABBA|Led Zeppelin","¿Cómo se llama el fontanero de Nintendo?|Mario|Sonic|Link|Pac-Man","¿Qué actor interpretó a Jack Sparrow?|Johnny Depp|Brad Pitt|Orlando Bloom|Tom Cruise","¿En qué película aparece Simba?|El Rey León|Bambi|Tarzán|Aladdín","¿Quién es conocida como la Reina del Pop?|Madonna|Shakira|Rihanna|Adele","¿Qué robot de Pixar se dedica a limpiar la Tierra?|WALL·E|R2-D2|Bumblebee|Baymax"],
+["¿En qué año llegó Colón a América?|1492|1453|1521|1588","¿Qué civilización construyó las pirámides de Guiza?|Egipcia|Maya|Romana|Azteca","¿En qué año cayó el Muro de Berlín?|1989|1979|1991|1961","¿Quién fue el primer emperador romano?|Augusto|Julio César|Nerón|Trajano","¿En qué año empezó la Primera Guerra Mundial?|1914|1939|1905|1918","¿Qué reina financió el viaje de Colón?|Isabel la Católica|Juana la Loca|Isabel II|Leonor de Aquitania","¿Quién fue el Libertador de Venezuela?|Simón Bolívar|José de San Martín|Miguel Hidalgo|Antonio José de Sucre","¿En qué siglo se difundió la imprenta de Gutenberg?|XV|XII|XVII|XIX"],
+["¿Quién escribió «Don Quijote de la Mancha»?|Cervantes|Lope de Vega|Quevedo|Góngora","¿Quién pintó «La Gioconda»?|Leonardo da Vinci|Miguel Ángel|Rafael|Botticelli","¿Quién pintó el «Guernica»?|Pablo Picasso|Salvador Dalí|Goya|Velázquez","¿Quién escribió «Cien años de soledad»?|Gabriel García Márquez|Mario Vargas Llosa|Jorge Luis Borges|Julio Cortázar","¿Quién compuso «Las cuatro estaciones»?|Vivaldi|Mozart|Bach|Beethoven","¿Quién escribió «Romeo y Julieta»?|Shakespeare|Dickens|Molière|Dante","¿Qué pintor se cortó parte de una oreja?|Van Gogh|Monet|Rembrandt|Gauguin","¿En qué museo está «Las Meninas»?|Museo del Prado|Museo Reina Sofía|Louvre|Museo Thyssen"],
+["¿Cuál es el símbolo químico del oro?|Au|Ag|Or|Go","¿Cuál es el planeta más grande del Sistema Solar?|Júpiter|Saturno|Neptuno|Tierra","¿Cuántos huesos tiene un cuerpo humano adulto?|206|180|250|300","¿Qué gas absorben las plantas en la fotosíntesis?|Dióxido de carbono|Oxígeno|Nitrógeno|Hidrógeno","¿Cuál es el animal terrestre más rápido?|Guepardo|León|Caballo|Leopardo","¿Cuál es el órgano más grande del cuerpo humano?|La piel|El hígado|El pulmón|El intestino","¿A cuántos grados Celsius hierve el agua a nivel del mar?|100|90|120|80","¿Qué planeta se conoce como el planeta rojo?|Marte|Venus|Mercurio|Urano"],
+["¿Cada cuántos años se celebran los Juegos Olímpicos de verano?|4|2|3|5","¿Cuántos jugadores de un equipo de fútbol hay en el campo?|11|9|10|12","¿En qué deporte se disputa Wimbledon?|Tenis|Golf|Críquet|Béisbol","¿Qué selección ganó el Mundial de fútbol de 2010?|España|Alemania|Brasil|Países Bajos","¿Cuántos puntos vale un triple en baloncesto?|3|2|4|5","¿En qué deporte destacó Rafa Nadal?|Tenis|Golf|Pádel|Ciclismo","¿Cuánto mide una maratón?|42,195 km|21 km|50 km|30 km","¿Qué deporte practica Usain Bolt?|Atletismo|Natación|Ciclismo|Boxeo"]
+];
+// Niveles: fácil = índices E de Q; medio = el resto de Q + QM; difícil = QD
+const LVN=["Fácil","Medio","Difícil"];
+const E=[[2,3,4,6,7],[1,2,3,4,5,6],[0,1,4,5],[0,1,2,5,6],[1,4,5,6,7],[0,1,2,4,5,7]];
+const QM=[
+["¿Cuál es la capital de Turquía?|Ankara|Estambul|Esmirna|Antalya","¿Cuál es el río más largo de Europa?|Volga|Danubio|Rin|Sena"],
+["¿Quién dirigió «Pulp Fiction»?|Quentin Tarantino|Martin Scorsese|David Fincher|Tim Burton","¿Quién es el cantante de U2?|Bono|Sting|Bruce Springsteen|Freddie Mercury","¿Qué serie de Netflix tiene como protagonista a Eleven?|Stranger Things|The Crown|Dark|Élite"],
+["¿En qué año terminó la Guerra Civil Española?|1939|1936|1945|1931"],
+["¿Quién escribió «La sombra del viento»?|Carlos Ruiz Zafón|Arturo Pérez-Reverte|Javier Marías|Eduardo Mendoza","¿Quién pintó «El grito»?|Edvard Munch|Van Gogh|Klimt|Goya"],
+["¿Cuál es el hueso más largo del cuerpo humano?|Fémur|Tibia|Húmero|Peroné","¿Qué vitamina produce el cuerpo con la luz del sol?|Vitamina D|Vitamina C|Vitamina A|Vitamina B12"],
+["¿En qué país se inventó el judo?|Japón|China|Corea|Brasil","¿Qué ciclista español ganó cinco Tours seguidos?|Miguel Indurain|Alberto Contador|Pedro Delgado|Carlos Sastre","¿Qué selección ganó el Mundial de fútbol de 2022?|Argentina|Francia|Croacia|Brasil"]
+];
+const QD=[
+["¿Cuál es la capital de Kazajistán?|Astaná|Almaty|Taskent|Biskek","¿Qué país tiene más husos horarios contando sus territorios de ultramar?|Francia|Rusia|Estados Unidos|Reino Unido","¿Cuál es el lago más profundo del mundo?|Baikal|Titicaca|Victoria|Superior","¿Qué estrecho separa Asia de América?|Estrecho de Bering|Estrecho de Magallanes|Estrecho de Gibraltar|Estrecho de Ormuz"],
+["¿Quién dirigió «El Padrino»?|Francis Ford Coppola|Martin Scorsese|Brian De Palma|Sidney Lumet","¿Quién dirigió «Hable con ella»?|Pedro Almodóvar|Alejandro Amenábar|Fernando Trueba|Julio Medem","¿Cómo se llama el álbum de Michael Jackson de 1982?|Thriller|Bad|Dangerous|Off the Wall","¿Quién compuso la música de «La guerra de las galaxias»?|John Williams|Hans Zimmer|Ennio Morricone|Howard Shore"],
+["¿En qué año se firmó la Declaración de Independencia de Estados Unidos?|1776|1783|1789|1765","¿Qué batalla puso fin al poder de Napoleón en 1815?|Waterloo|Trafalgar|Austerlitz|Leipzig","¿Quién fue el presidente del Gobierno tras las elecciones de 1977?|Adolfo Suárez|Felipe González|Leopoldo Calvo-Sotelo|Carlos Arias Navarro","¿Qué imperio gobernó Constantinopla hasta 1453?|Bizantino|Otomano|Persa|Carolingio"],
+["¿Quién escribió «Ficciones»?|Jorge Luis Borges|Julio Cortázar|Octavio Paz|Pablo Neruda","¿Quién pintó «El jardín de las delicias»?|El Bosco|Brueghel|Durero|El Greco","¿Quién compuso «El lago de los cisnes»?|Chaikovski|Stravinski|Rajmáninov|Músorgski","¿Qué arquitecto diseñó la Sagrada Familia?|Antoni Gaudí|Santiago Calatrava|Lluís Domènech i Montaner|Josep Puig i Cadafalch"],
+["¿Cuál es el elemento más abundante del universo?|Hidrógeno|Helio|Oxígeno|Carbono","¿Cuál es el número atómico del carbono?|6|8|12|14","¿Quién descubrió la penicilina?|Alexander Fleming|Louis Pasteur|Robert Koch|Marie Curie","¿Cuál es el hueso más pequeño del cuerpo humano?|Estribo|Martillo|Yunque|Falange"],
+["¿En qué ciudad se celebraron los Juegos Olímpicos de 1992?|Barcelona|Seúl|Atlanta|Sídney","¿Cuántos jugadores tiene un equipo de rugby unión en el campo?|15|13|11|12","¿En qué deporte se consigue un «birdie»?|Golf|Tenis|Béisbol|Bádminton","¿Quién ganó el primer Mundial de fútbol, en 1930?|Uruguay|Brasil|Argentina|Italia"]
+];
+// Preguntas añadidas (actualidad 2026 comprobada en internet + cultura general)
+const QE2=[
+["¿Cuál es el país más grande del mundo por superficie?|Rusia|Canadá|China|Estados Unidos"],
+["¿Cómo se llama el ratón más famoso de Disney?|Mickey Mouse|Stuart Little|Ratatouille|Pinky"],
+["¿En qué país se construyó la Gran Muralla?|China|Japón|India|Mongolia"],
+["¿Qué instrumento tiene teclas blancas y negras?|Piano|Guitarra|Violín|Flauta"],
+["¿Cuántos planetas tiene el Sistema Solar?|8|7|9|10"],
+["¿Qué selección ganó el Mundial de fútbol de 2026?|España|Argentina|Francia|Inglaterra"]
+];
+const QM2=[
+["¿Cuál es la capital de Brasil?|Brasilia|Río de Janeiro|São Paulo|Salvador","¿En qué país está la ciudad de Petra?|Jordania|Egipto|Siria|Turquía"],
+["¿Qué película ganó el Óscar a mejor película en 2026?|Una batalla tras otra|Sinners|Hamnet|Marty Supreme","¿Qué país ganó Eurovisión 2026 en Viena?|Bulgaria|Israel|Rumanía|Austria"],
+["¿Qué civilización construyó Machu Picchu?|Inca|Maya|Azteca|Olmeca","¿En qué año llegó el ser humano a la Luna?|1969|1961|1972|1965"],
+["¿Quién escribió «El principito»?|Antoine de Saint-Exupéry|Julio Verne|Victor Hugo|Albert Camus","¿Quién compuso la Novena Sinfonía con el «Himno a la Alegría»?|Beethoven|Mozart|Brahms|Schubert"],
+["¿Cuántos corazones tiene un pulpo?|3|1|2|4","¿Qué metal es líquido a temperatura ambiente?|Mercurio|Plomo|Aluminio|Cobre"],
+["¿Quién marcó el gol de la final del Mundial de 2026?|Ferrán Torres|Lamine Yamal|Nico Williams|Rodri","¿Quién era el seleccionador de España en el Mundial de 2026?|Luis de la Fuente|Vicente del Bosque|Julen Lopetegui|Luis Enrique"]
+];
+const QD2=[
+["¿Cuál es el punto más bajo de la superficie terrestre emergida?|Mar Muerto|Valle de la Muerte|Lago Assal|Depresión de Qattara"],
+["¿Cuántos puntos logró Bulgaria al ganar Eurovisión 2026?|516|343|432|398","¿Quién ganó el Óscar a mejor director en 2026?|Paul Thomas Anderson|Ryan Coogler|Chloé Zhao|Joachim Trier"],
+["¿Qué tratado puso fin a la Primera Guerra Mundial con Alemania?|Tratado de Versalles|Tratado de Tordesillas|Paz de Westfalia|Tratado de Utrecht"],
+["¿Quién escribió «Pedro Páramo»?|Juan Rulfo|Carlos Fuentes|Octavio Paz|Mario Benedetti"],
+["¿Cómo se llama la capa más externa de la atmósfera terrestre?|Exosfera|Termosfera|Mesosfera|Estratosfera"],
+["¿Cuántos goles encajó España en todo el Mundial de 2026?|1|0|2|3","¿En qué estadio se jugó la final del Mundial de 2026?|MetLife Stadium|Estadio Azteca|SoFi Stadium|AT&T Stadium"]
+];
+const QL=[0,1,2].map(l=>C.map((_,c)=>l==0?E[c].map(i=>Q[c][i]).concat(QE2[c]):l==1?Q[c].filter((_,i)=>!E[c].includes(i)).concat(QM[c],QM2[c]):QD[c].concat(QD2[c])));
+// ===== Generador de preguntas (combinaciones prácticamente infinitas) =====
+// bank(categoría, plantilla, [fácil, medio, difícil] como "a=b;a=b", opciones)
+const G=[],pk=a=>a[Math.floor(Math.random()*a.length)],ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const bank=(c,t,l,o={})=>G.push({c,t,o,r:l.map(x=>x.split(";").map(y=>y.split("=")))});
+bank(0,"¿Cuál es la capital de {}?",["España=Madrid;Francia=París;Italia=Roma;Alemania=Berlín;Portugal=Lisboa;Reino Unido=Londres;Japón=Tokio;Rusia=Moscú;Grecia=Atenas;Argentina=Buenos Aires;México=Ciudad de México","Australia=Canberra;Canadá=Ottawa;Brasil=Brasilia;Turquía=Ankara;Suiza=Berna;Marruecos=Rabat;Perú=Lima;Colombia=Bogotá;Suecia=Estocolmo;Polonia=Varsovia;Austria=Viena;Bélgica=Bruselas;Irlanda=Dublín","Kazajistán=Astaná;Nigeria=Abuya;Myanmar=Naipyidó;Tanzania=Dodoma;Nueva Zelanda=Wellington;Vietnam=Hanói;Etiopía=Adís Abeba;Costa de Marfil=Yamusukro;Mongolia=Ulán Bator;Uzbekistán=Taskent;Ghana=Acra;Pakistán=Islamabad"],{rev:"¿De qué país es capital {}?"});
+bank(0,"¿En qué país se encuentra este monumento: {}?",["Torre Eiffel=Francia;Coliseo=Italia;Taj Mahal=India;Sagrada Familia=España;Big Ben=Reino Unido;Estatua de la Libertad=Estados Unidos;Gran Muralla=China;Cristo Redentor=Brasil","Machu Picchu=Perú;Chichén Itzá=México;Acrópolis=Grecia;Petra=Jordania;Torre de Pisa=Italia;Ópera de Sídney=Australia;Alhambra=España;Kremlin=Rusia","Angkor Wat=Camboya;Santa Sofía=Turquía;Burj Khalifa=Emiratos Árabes Unidos;Borobudur=Indonesia;Atomium=Bélgica;La Sirenita de Copenhague=Dinamarca;Torre CN=Canadá;Torres Petronas=Malasia"]);
+bank(1,"¿Quién dirigió la película «{}»?",["Titanic=James Cameron;Avatar=James Cameron;Tiburón=Steven Spielberg;E.T.=Steven Spielberg;Pulp Fiction=Quentin Tarantino;Gladiator=Ridley Scott;Origen=Christopher Nolan;Los otros=Alejandro Amenábar","El Padrino=Francis Ford Coppola;Psicosis=Alfred Hitchcock;El Resplandor=Stanley Kubrick;Volver=Pedro Almodóvar;El laberinto del fauno=Guillermo del Toro;La lista de Schindler=Steven Spielberg;Taxi Driver=Martin Scorsese;Alien=Ridley Scott","Blade Runner=Ridley Scott;2001: Una odisea del espacio=Stanley Kubrick;Apocalypse Now=Francis Ford Coppola;Cinema Paradiso=Giuseppe Tornatore;Stalker=Andréi Tarkovski;Ciudadano Kane=Orson Welles;Los siete samuráis=Akira Kurosawa;Vértigo=Alfred Hitchcock;Mar adentro=Alejandro Amenábar"]);
+bank(1,"¿Quién canta «{}»?",["Thriller=Michael Jackson;Hello=Adele;Waka Waka=Shakira;Despacito=Luis Fonsi;Bohemian Rhapsody=Queen;Imagine=John Lennon;Livin la vida loca=Ricky Martin;Like a Prayer=Madonna","Hotel California=Eagles;Smells Like Teen Spirit=Nirvana;Purple Rain=Prince;Wonderwall=Oasis;Corazón partío=Alejandro Sanz;Mediterráneo=Joan Manuel Serrat;Shake It Off=Taylor Swift","Creep=Radiohead;Africa=Toto;Losing My Religion=R.E.M.;Ojalá=Silvio Rodríguez;Wish You Were Here=Pink Floyd;Stairway to Heaven=Led Zeppelin;Gracias a la vida=Violeta Parra;Sweet Child o Mine=Guns N Roses"]);
+bank(2,"¿En qué año sucedió este hecho: {}?",["la llegada de Colón a América=1492;la caída del Muro de Berlín=1989;el inicio de la Primera Guerra Mundial=1914;el inicio de la Segunda Guerra Mundial=1939;la llegada del ser humano a la Luna=1969","la Revolución Francesa=1789;la independencia de Estados Unidos=1776;la muerte de Franco=1975;la Constitución española=1978;la caída de Constantinopla=1453;la Revolución rusa=1917;el fin de la Segunda Guerra Mundial=1945;los atentados del 11 de septiembre=2001","la batalla de Waterloo=1815;la batalla de Trafalgar=1805;la batalla de Lepanto=1571;la Armada Invencible=1588;el Tratado de Tordesillas=1494;la caída del Imperio romano de Occidente=476;el descubrimiento de la penicilina=1928;la proclamación de la Segunda República española=1931;el inicio de la Guerra de Independencia española=1808"],{num:1});
+bank(2,"¿En qué país nació {}?",["Albert Einstein=Alemania;Leonardo da Vinci=Italia;Pablo Picasso=España;Napoleón Bonaparte=Francia;Mahatma Gandhi=India;Nelson Mandela=Sudáfrica","Wolfgang Amadeus Mozart=Austria;Frida Kahlo=México;Marie Curie=Polonia;Che Guevara=Argentina;Charles Chaplin=Reino Unido;Cristóbal Colón=Italia;Pelé=Brasil;Julio Verne=Francia","Ludwig van Beethoven=Alemania;Pablo Neruda=Chile;Simón Bolívar=Venezuela;Edvard Munch=Noruega;Hans Christian Andersen=Dinamarca;Frédéric Chopin=Polonia;Fiódor Dostoyevski=Rusia;Gabriel García Márquez=Colombia"]);
+bank(3,"¿Quién escribió «{}»?",["Don Quijote de la Mancha=Miguel de Cervantes;Romeo y Julieta=William Shakespeare;Cien años de soledad=Gabriel García Márquez;Harry Potter y la piedra filosofal=J. K. Rowling;Hamlet=William Shakespeare;El principito=Antoine de Saint-Exupéry","1984=George Orwell;Crimen y castigo=Fiódor Dostoyevski;Orgullo y prejuicio=Jane Austen;Los miserables=Victor Hugo;Platero y yo=Juan Ramón Jiménez;Bodas de sangre=Federico García Lorca;Rayuela=Julio Cortázar;La casa de los espíritus=Isabel Allende","El Aleph=Jorge Luis Borges;Pedro Páramo=Juan Rulfo;La Regenta=Leopoldo Alas Clarín;Nada=Carmen Laforet;Ulises=James Joyce;El extranjero=Albert Camus;Niebla=Miguel de Unamuno;La colmena=Camilo José Cela;Fahrenheit 451=Ray Bradbury"]);
+bank(3,"¿Quién pintó «{}»?",["La Gioconda=Leonardo da Vinci;Guernica=Pablo Picasso;La noche estrellada=Vincent van Gogh;El grito=Edvard Munch;Las Meninas=Diego Velázquez","La persistencia de la memoria=Salvador Dalí;El beso=Gustav Klimt;La creación de Adán=Miguel Ángel;Los fusilamientos del tres de mayo=Francisco de Goya;Impresión, sol naciente=Claude Monet;La joven de la perla=Johannes Vermeer","El jardín de las delicias=El Bosco;Las dos Fridas=Frida Kahlo;La ronda de noche=Rembrandt;El caballero de la mano en el pecho=El Greco;El nacimiento de Venus=Sandro Botticelli;La libertad guiando al pueblo=Eugène Delacroix;Saturno devorando a su hijo=Francisco de Goya"]);
+bank(4,"¿Cuál es el símbolo químico de este elemento: {}?",["Hidrógeno=H;Oxígeno=O;Carbono=C;Nitrógeno=N;Helio=He;Oro=Au;Hierro=Fe;Sodio=Na","Plata=Ag;Potasio=K;Calcio=Ca;Cobre=Cu;Plomo=Pb;Mercurio=Hg;Estaño=Sn;Azufre=S;Cloro=Cl;Neón=Ne","Wolframio=W;Antimonio=Sb;Cesio=Cs;Platino=Pt;Cadmio=Cd;Bario=Ba;Uranio=U;Zinc=Zn;Níquel=Ni;Cromo=Cr"]);
+bank(4,"¿A qué grupo pertenece este animal: {}?",["el delfín=mamífero;la ballena=mamífero;el pingüino=ave;el cocodrilo=reptil;la rana=anfibio;el tiburón=pez","el murciélago=mamífero;la tortuga=reptil;la salamandra=anfibio;el avestruz=ave;el caballito de mar=pez;la serpiente=reptil","el ornitorrinco=mamífero;el kiwi=ave;el tritón=anfibio;la anguila=pez;el dragón de Komodo=reptil;el pangolín=mamífero"]);
+bank(5,"¿Qué país acogió los Juegos Olímpicos de verano de {}?",["2024=Francia;2016=Brasil;2008=China;1992=España;1996=Estados Unidos","2012=Reino Unido;2004=Grecia;2000=Australia;1988=Corea del Sur;1984=Estados Unidos","1980=Unión Soviética;1976=Canadá;1972=Alemania;1968=México;1964=Japón;1960=Italia;1956=Australia;1952=Finlandia"]);
+bank(5,"¿Qué selección ganó el Mundial de fútbol de {}?",["2010=España;2022=Argentina;2018=Francia;2026=España;2006=Italia","2014=Alemania;2002=Brasil;1998=Francia;1994=Brasil;1986=Argentina;1982=Italia","1978=Argentina;1970=Brasil;1966=Inglaterra;1962=Brasil;1958=Brasil;1950=Uruguay;1938=Italia;1930=Uruguay"]);
+bank(5,"¿En qué deporte destaca {}?",["Usain Bolt=Atletismo;Rafa Nadal=Tenis;Lionel Messi=Fútbol;Michael Jordan=Baloncesto;Tiger Woods=Golf;Michael Phelps=Natación","Simone Biles=Gimnasia;Fernando Alonso=Automovilismo;Marc Márquez=Motociclismo;Miguel Indurain=Ciclismo;Pau Gasol=Baloncesto;Carolina Marín=Bádminton","Eliud Kipchoge=Atletismo;Ruth Beitia=Atletismo;Javier Gómez Noya=Triatlón;Ona Carbonell=Natación artística;Saúl Craviotto=Piragüismo;Lydia Valentín=Halterofilia;Mireia Belmonte=Natación"]);
+function near(v,o){const z=new Set();for(const d of sh(o).concat(sh([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]))){if(v+d>0&&d)z.add(v+d);if(z.size==3)break}return[...z]}
+function gen(cat){
+  const gs=G.filter(g=>g.c==cat),n=gs.length+(cat==4?2:0),k=ri(0,n-1);
+  if(k>=gs.length){ // cálculo: siempre numeros nuevos
+    let q,v,o;
+    if(k==gs.length){const[lo,hi]=[[2,9],[6,15],[11,25]][LV],a=ri(lo,hi),b=ri(lo,hi);q="¿Cuánto es "+a+" × "+b+"?";v=a*b;o=[[a,-a,b,-b,10,-10],[1,-1,2,-2,10,-10,a,-a],[1,-1,2,-2,3,-3]][LV]}
+    else{const[lo,hi]=[[2,12],[11,20],[15,30]][LV],a=ri(lo,hi);q="¿Cuál es la raíz cuadrada de "+a*a+"?";v=a;o=[[3,-3,5,-5,10,-10,4,-4],[1,-1,2,-2,3,-3],[1,-1,2,-2]][LV]}
+    return[q,v,...near(v,o)].join("|");
+  }
+  const g=gs[k],r=pk(g.r[LV]);let a=r[0],b=r[1],q=g.t,c=1;
+  if(g.o.rev&&Math.random()<.5){a=r[1];b=r[0];q=g.o.rev;c=0}
+  q=q.replace("{}",a);
+  const OF=[[-50,-40,-25,-20,20,25,40,50],[-15,-10,-5,-3,3,5,10,15],[-5,-3,-2,-1,1,2,3,5]];
+  let d;
+  if(g.o.num)d=near(+b,g.o.offs?g.o.offs[LV]:OF[LV]);
+  else{
+    // Fácil: falsas poco conocidas (la correcta destaca). Difícil: falsas muy conocidas (todas parecen posibles).
+    const pl=LV==0?[1,2]:LV==2?[0,1]:[0,1,2],vals=l=>[...new Set(l.flatMap(i=>g.r[i]).map(x=>x[c]))].filter(x=>x!=b);
+    let v=vals(pl);if(v.length<3)v=vals([0,1,2]);
+    d=sh(v).slice(0,3);
+  }
+  return[q,b,...d].join("|");
+}
+let usedQ=new Set();
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+let LV=0,N=2,P=[],cur=0,pool=[],cat=0,busy=false,audio=true,qSpeech="";
+const TTS=window.speechSynthesis;
+function say(t){
+  if(!audio||!TTS||!t)return;
+  TTS.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang="es-ES";u.rate=.95;
+  const v=TTS.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("es"));if(v)u.voice=v;
+  TTS.speak(u);
+}
+function unlock(){if(TTS){TTS.speak(new SpeechSynthesisUtterance(""))}}
+$("snd").onclick=()=>{audio=!audio;$("snd").textContent=audio?"🔊 Audio: sí":"🔇 Audio: no";$("snd").setAttribute("aria-pressed",audio);if(!audio&&TTS)TTS.cancel();else say("Audio activado")};
+$("rep").onclick=()=>say(qSpeech);
+
+// Respuesta por voz
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)$("mic").classList.add("hide");
+let rec=null;
+const nm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const NUM={uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12};
+const LET={a:0,b:1,be:1,c:2,ce:2,se:2,d:3,de:3};
+function pick(alts){
+  const bs=[...document.querySelectorAll("#opts button")];
+  for(const a of alts){
+    const tk=nm(a).split(" ").map(w=>NUM[w]??w);
+    const sc=bs.map(b=>{
+      const w=nm(b.dataset.t).split(" ").filter(x=>x.length>1||/\d/.test(x));
+      return w.length?w.filter(x=>tk.includes(x)).length/w.length:0;
+    });
+    const mx=Math.max(...sc);
+    if(mx>=.6&&sc.filter(x=>x==mx).length==1)return sc.indexOf(mx);
+    const t=tk.filter(w=>!["opcion","la","letra","respuesta","es"].includes(w));
+    if(t.length==1&&LET[t[0]]!==undefined)return LET[t[0]];
+  }
+  return -1;
+}
+$("mic").onclick=()=>{
+  if(TTS)TTS.cancel();
+  if(rec)rec.abort();
+  const h=$("heard");h.textContent="🎙️ Escuchando…";
+  rec=new SR();rec.lang="es-ES";rec.maxAlternatives=4;rec.interimResults=false;
+  rec.onresult=e=>{
+    const alts=Array.from(e.results[0]).map(x=>x.transcript);
+    h.textContent="Has dicho: "+alts[0];
+    const i=pick(alts);
+    if(i<0){h.textContent+=" (no te he entendido, inténtalo otra vez)";say("No te he entendido. Inténtalo otra vez.");return}
+    document.querySelectorAll("#opts button")[i].click();
+  };
+  rec.onerror=e=>{h.textContent=e.error=="not-allowed"||e.error=="service-not-allowed"?"Permite el micrófono para responder por voz.":"No te he oído. Pulsa el micrófono e inténtalo otra vez."};
+  rec.onend=()=>{rec=null};
+  rec.start();
+};
+
+$("bar").innerHTML=C.map(c=>`<i style="background:${c[1]}"></i>`).join("");
+const vis=(id,on)=>$(id).classList.toggle("hide",!on);
+
+// ===== Pantalla de inicio =====
+function drawSetup(){
+  $("cnt").innerHTML=[2,3,4].map(n=>`<button class="sec ${n==N?"on":""}" data-n="${n}">${n}</button>`).join("");
+  $("lvl").innerHTML=LVN.map((n,i)=>`<button class="sec ${i==LV?"on":""}" data-l="${i}">${n}</button>`).join("");
+  const old=[...document.querySelectorAll("#names input")].map(i=>i.value);
+  $("names").innerHTML=Array.from({length:N},(_,i)=>`<input maxlength="14" placeholder="Nombre del jugador ${i+1}" value="${esc(old[i]||"")}" aria-label="Nombre del jugador ${i+1}">`).join("");
+}
+$("cnt").onclick=e=>{const b=e.target.closest("button");if(b){N=+b.dataset.n;drawSetup()}};
+$("lvl").onclick=e=>{const b=e.target.closest("button");if(b){LV=+b.dataset.l;drawSetup()}};
+drawSetup();
+
+const MODES=[["local","En este dispositivo"],["host","Crear sala online"],["join","Unirme a una sala"]];
+let md="local";
+function setMode(m){
+  md=m;
+  $("modes").innerHTML=MODES.map(x=>`<button class="sec ${x[0]==m?"on":""}" data-m="${x[0]}">${x[1]}</button>`).join("");
+  vis("mLocal",m=="local");vis("mLocal2",m=="local");vis("mHost",m=="host");vis("mJoin",m=="join");vis("lvBox",m!="join");
+  $("err").textContent="";
+}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.m!=md){netClose();setMode(b.dataset.m)}};
+setMode("local");
+
+// ===== Ranking de ganadores (se guarda en este dispositivo) =====
+const RK="trivial_ranking_v1";
+function rkLoad(){try{return JSON.parse(localStorage.getItem(RK)||"{}")||{}}catch(x){return{}}}
+function rkAdd(name){
+  const r=rkLoad(),k=name.trim().toLowerCase(),it=r[k]||{n:name,w:0};
+  it.n=name;it.w++;r[k]=it;
+  try{localStorage.setItem(RK,JSON.stringify(r))}catch(x){}
+}
+const rkList=()=>Object.values(rkLoad()).sort((a,b)=>b.w-a.w||a.n.localeCompare(b.n,"es"));
+function rkHtml(hl,max){
+  const l=rkList().slice(0,max||10);
+  if(!l.length)return '<p class="sub">Todavía no hay ganadores.</p>';
+  return '<table class="rk">'+l.map((e,i)=>`<tr class="${hl&&e.n.toLowerCase()==hl.toLowerCase()?"me":""}"><td>${i+1}</td><td>${esc(e.n)}</td><td>${e.w} ${e.w==1?"victoria":"victorias"}</td></tr>`).join("")+"</table>";
+}
+const drawRank=()=>{$("rkBox").innerHTML=rkHtml()};
+$("rkClr").onclick=()=>{if(rkList().length&&confirm("¿Borrar todo el ranking?")){try{localStorage.removeItem(RK)}catch(x){}drawRank()}};
+drawRank();
+
+// ===== Motor del juego (en el anfitrión / en modo local) =====
+let S=null,mode="local",peer=null,conns=[],hostConn=null,me=-1,LB=[],started=false,myName="",askT=null,dieIv=null,lastKey="",curOk="";
+const PFX="trivial-es-";
+const PCFG={config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"},{urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turns:openrelay.metered.ca:443?transport=tcp"],username:"openrelayproject",credential:"openrelayproject"}]}};
+const full=p=>p.w.every(Boolean);
+const canAct=()=>!!S&&(mode=="local"||S.cur==me);
+const speaks=()=>mode=="local"||canAct();
+
+function beginRound(){
+  S.tbs=S.P.map((p,i)=>i).filter(i=>!S.P[i].out&&full(S.P[i])); // finalistas al empezar la ronda: responden pregunta de desempate
+  S.tbr={};
+  S.cur=S.P.findIndex(p=>!p.out);
+  S.tb=S.tbs.includes(S.cur);
+  S.ph="roll";
+}
+function newGame(names,pids){
+  pool=C.map(()=>[]);usedQ=new Set();clearTimeout(askT);askT=null;
+  S={gid:Date.now(),seq:0,rd:1,note:"",win:null,res:null,q:null,cat:0,nl:"",LV,
+     P:names.map((n,i)=>({name:n,w:Array(6).fill(false),out:false,gone:false,pid:pids?pids[i]:null}))};
+  beginRound();
+}
+function bc(){
+  S.seq++;
+  if(mode=="host")conns.forEach(c=>{try{if(c.open)c.send({t:"S",S})}catch(x){}});
+  render();
+}
+function nextIdx(){for(let i=S.cur+1;i<S.P.length;i++)if(!S.P[i].out)return i;return -1}
+function handle(a,from){
+  if(!S||S.ph=="win")return;
+  const p=S.P[S.cur];
+  if(a.t=="roll"){
+    if(S.ph!="roll"||from!=S.cur)return;
+    const miss=C.map((_,i)=>i).filter(i=>!p.w[i]);
+    S.cat=S.tb?Math.floor(Math.random()*6):pk(miss);
+    S.ph="rolling";bc();
+    askT=setTimeout(ask,1500);
+  }else if(a.t=="ans"){
+    if(S.ph!="question"||from!=S.cur)return;
+    const i=a.i;if(!(i>=0&&i<S.q.opts.length))return;
+    const good=S.q.opts[i]==curOk;let m;
+    if(S.tb){
+      S.tbr[S.cur]=good;
+      m=good?"¡Correcto! Sigues en la lucha por el título.":"Fallaste. La respuesta era: "+curOk+". Quedarás eliminado/a salvo que fallen todos los finalistas.";
+    }else if(good){
+      p.w[S.cat]=true;
+      m="¡Correcto! Quesito de "+C[S.cat][0]+" conseguido."+(full(p)?" ¡Ya tienes todos los quesitos! Hay que esperar a que acabe la ronda.":"");
+    }else m="Fallaste. La respuesta era: "+curOk;
+    S.res={i,good,ok:curOk,msg:m};S.ph="result";
+    const n=nextIdx();S.nl=n>=0?"Turno de "+S.P[n].name:"Terminar la ronda";
+    bc();
+  }else if(a.t=="next"){
+    if(S.ph!="result"||!(from==S.cur||(mode=="host"&&from==0)))return;
+    advance();
+  }
+}
+function ask(){
+  askT=null;
+  if(!S||S.ph!="rolling")return;
+  let raw=null;
+  if(Math.random()<.8)for(let i=0;i<10&&!raw;i++){const x=gen(S.cat);if(!usedQ.has(x.split("|")[0]))raw=x}
+  if(raw)usedQ.add(raw.split("|")[0]);else{if(!pool[S.cat].length)pool[S.cat]=sh(QL[LV][S.cat]);raw=pool[S.cat].pop()}
+  const f=raw.split("|");curOk=f[1];
+  S.q={cat:S.cat,text:f[0],opts:sh(f.slice(1))};S.res=null;S.ph="question";bc();
+}
+function advance(){
+  const n=nextIdx();
+  if(n>=0){S.cur=n;S.tb=S.tbs.includes(n);S.note="";S.ph="roll";bc()}
+  else endRound();
+}
+// Fin de ronda: aquí se decide si hay ganador
+function endRound(){
+  const Pl=S.P,nm=a=>a.map(i=>Pl[i].name).join(", ");
+  const fl=Pl.map((p,i)=>i).filter(i=>!Pl[i].out&&full(Pl[i]));          // con todos los quesitos
+  const failed=S.tbs.filter(i=>S.tbr[i]===false&&!Pl[i].out);            // finalistas que han fallado
+  const surv=fl.filter(i=>!failed.includes(i));                           // siguen con todos los quesitos
+  let note="";
+  if(!surv.length&&failed.length)note="Todos los finalistas han fallado: nadie queda eliminado y se repite el desempate.";
+  else{
+    failed.forEach(i=>Pl[i].out=true);
+    if(failed.length)note="Eliminados: "+nm(failed)+". ";
+    if(surv.length==1){S.win=surv[0];S.ph="win";S.note=note.trim();bc();return}
+    if(surv.length>1)note+="Empate con todos los quesitos entre "+nm(surv)+": siguen en juego.";
+  }
+  S.rd++;S.note=note.trim();beginRound();bc();
+}
+function act(a){
+  if(mode=="join"){try{hostConn.send({t:"act",a})}catch(x){}}
+  else handle(a,mode=="host"?me:S.cur);
+}
+
+// ===== Dibujo (en todos los dispositivos) =====
+function pie(w){
+  let s='<svg viewBox="-50 -50 100 100" width="62" height="62" aria-hidden="true" style="flex:none">';
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3-Math.PI/2,b=a+Math.PI/3,r=46;
+    s+=`<path d="M0 0L${r*Math.cos(a)} ${r*Math.sin(a)}A${r} ${r} 0 0 1 ${r*Math.cos(b)} ${r*Math.sin(b)}Z" fill="${w[i]?C[i][1]:"#2c3263"}" stroke="#10142b" stroke-width="2.5"/>`;
+  }
+  return s+"</svg>";
+}
+function drawPlayers(){
+  $("pl").innerHTML=S.P.map((p,i)=>`<div class="p ${(S.ph=="win"?i==S.win:i==S.cur)?"act":""} ${p.out?"outp":""}">${pie(p.w)}<div><b>${esc(p.name)}${mode!="local"&&i==me?" (tú)":""}</b><small>${p.out?(p.gone?"desconectado/a":"eliminado/a"):p.w.filter(Boolean).length+" de 6 quesitos"+(full(p)?" ⭐":"")}</small></div></div>`).join("");
+}
+function animDie(){
+  const d=$("die");d.textContent="";let t=0;if(dieIv)clearInterval(dieIv);
+  dieIv=setInterval(()=>{d.style.background=C[Math.floor(Math.random()*6)][1];if(++t>11){clearInterval(dieIv);dieIv=null;d.style.background=C[S.cat][1];d.textContent="✔"}},80);
+}
+function render(){
+  if(!S)return;
+  vis("setup",false);vis("game",true);
+  const ph=S.ph,p=S.P[S.cur],mine=canAct(),key=S.gid+"-"+S.rd+"-"+S.cur+"-"+ph,fresh=key!=lastKey;
+  lastKey=key;
+  drawPlayers();
+  if(ph!="rolling"&&dieIv){clearInterval(dieIv);dieIv=null}
+  const showQ=ph=="question"||ph=="result";
+  vis("rollBox",!showQ);vis("qBox",showQ);
+  if(!showQ){
+    $("turn").textContent=(mode!="local"&&mine?"Es tu turno, ":"Turno de ")+p.name+" · ronda "+S.rd;
+    $("note").textContent=S.note||"";vis("note",!!S.note&&ph=="roll");
+    vis("tbn",!!S.tb&&ph=="roll");
+    $("roll").textContent=!mine?"Esperando a "+p.name+"…":S.tb?"Responder pregunta de desempate":"Tirar el dado";
+    $("roll").disabled=!mine||ph!="roll";
+    if(ph=="roll"){
+      $("die").style.background="#444a7a";$("die").textContent=S.tb?"⚔️":"?";
+      if(fresh&&speaks())say((S.note?S.note+" ":"")+"Turno de "+p.name+(S.tb?". Pregunta de desempate.":". Tira el dado."));
+    }
+    if(ph=="rolling"&&fresh)animDie();
+  }else{
+    const q=S.q,l=$("catL");
+    l.textContent=C[q.cat][0]+" · "+LVN[S.LV]+(S.tb?" · desempate":"");l.style.background=C[q.cat][1];
+    $("qt").textContent=p.name+": "+q.text;
+    const o=$("opts");o.innerHTML="";
+    q.opts.forEach((t,i)=>{
+      const b=document.createElement("button");b.dataset.t=t;b.textContent="ABCD"[i]+". "+t;
+      b.disabled=!mine||ph=="result";
+      if(ph=="result"){if(t==S.res.ok)b.classList.add("ok");else if(i==S.res.i&&!S.res.good)b.classList.add("ko")}
+      b.onclick=()=>act({t:"ans",i});o.appendChild(b);
+    });
+    qSpeech=p.name+". Categoría "+C[q.cat][0]+". "+q.text+" "+q.opts.map((t,i)=>"Opción "+"ABCD"[i]+": "+t+".").join(" ");
+    $("mic").classList.toggle("hide",!SR||!mine||ph!="question");$("mic").disabled=false;
+    vis("rep",mine&&ph=="question");
+    if(ph=="question"&&fresh){$("heard").textContent="";if(speaks())say(qSpeech)}
+    if(ph=="result"){
+      if(rec)rec.abort();
+      const r=$("res");r.textContent=S.res.msg;vis("res",true);
+      const n=$("next");n.textContent=S.nl;vis("next",mine||mode=="host");
+      if(fresh)say(S.res.good?S.res.msg:"Fallaste. La respuesta correcta era: "+S.res.ok);
+    }else{vis("res",false);vis("next",false)}
+  }
+  vis("win",ph=="win");
+  if(ph=="win"){if(fresh)showWin()}
+  else if(fx){fx=false;cx.clearRect(0,0,cv.width,cv.height)}
+}
+
+// ===== Victoria, ranking y fuegos artificiales =====
+const cv=$("fx"),cx=cv.getContext("2d");let ps=[],fx=false,lb=0;
+function fit(){cv.width=innerWidth;cv.height=innerHeight}
+addEventListener("resize",fit);fit();
+function burst(){
+  const x=Math.random()*cv.width,y=Math.random()*cv.height*.6+40,h=Math.random()*360;
+  for(let i=0;i<70;i++){const a=Math.random()*6.283,s=Math.random()*5+1.5;ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,h})}
+}
+function loop(t){
+  if(!fx)return;
+  cx.globalCompositeOperation="destination-out";cx.fillStyle="rgba(0,0,0,.2)";cx.fillRect(0,0,cv.width,cv.height);
+  cx.globalCompositeOperation="lighter";
+  if(t-lb>450){burst();lb=t}
+  ps=ps.filter(p=>p.l>0);
+  for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.99;p.l-=.012;cx.fillStyle=`hsla(${p.h},100%,60%,${p.l})`;cx.beginPath();cx.arc(p.x,p.y,2.2,0,6.283);cx.fill()}
+  requestAnimationFrame(loop);
+}
+function showWin(){
+  const w=S.P[S.win].name;
+  rkAdd(w);
+  $("wn").textContent=w;$("wrk").innerHTML=rkHtml(w,5);
+  $("again").textContent=mode=="host"?"Otra partida con los mismos":mode=="join"?"Salir":"Jugar de nuevo";
+  fx=true;ps=[];requestAnimationFrame(loop);
+  say("¡Enhorabuena, "+w+"! Eres el txapeldun.");
+}
+$("roll").onclick=()=>{unlock();act({t:"roll"})};
+$("next").onclick=()=>act({t:"next"});
+$("go").onclick=()=>{
+  const v=[...document.querySelectorAll("#names input")].map(i=>i.value.trim());
+  unlock();
+  if(v.some(x=>!x)){$("err").textContent="Escribe el nombre de todos los jugadores.";return}
+  $("err").textContent="";mode="local";me=-1;newGame(v,null);bc();
+};
+$("again").onclick=()=>{
+  if(mode=="host"){
+    const keep=S.P.filter(p=>!p.gone);
+    if(keep.length<2){netClose();setMode("local");return}
+    newGame(keep.map(p=>p.name),keep.map(p=>p.pid));bc();
+  }else if(mode=="join"){netClose();setMode("join")}
+  else{netClose();setMode("local")}
+};
+$("quit").onclick=()=>{if(confirm("¿Salir de la partida?")){const m=mode=="local"?"local":mode;netClose();setMode(m=="join"?"join":m=="host"?"host":"local")}};
+
+// ===== Online (PeerJS: conexión directa entre navegadores) =====
+function loadPeer(){
+  return new Promise((ok,ko)=>{
+    if(window.Peer)return ok();
+    const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
+    s.onload=()=>ok();s.onerror=ko;document.head.appendChild(s);
+  });
+}
+function netClose(){
+  clearTimeout(askT);askT=null;
+  const p=peer;peer=null;try{if(p)p.destroy()}catch(x){}
+  conns=[];hostConn=null;LB=[];started=false;me=-1;mode="local";S=null;lastKey="";
+  fx=false;cx.clearRect(0,0,cv.width,cv.height);
+  if(TTS)TTS.cancel();
+  vis("win",false);vis("game",false);vis("setup",true);
+  vis("hform",true);vis("room",false);vis("jform",true);vis("jwait",false);
+  drawRank();
+}
+const makeCode=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ";return Array.from({length:5},()=>a[Math.floor(Math.random()*a.length)]).join("")};
+function drawLobby(){
+  $("lobby").innerHTML=LB.map((x,i)=>`<li>${esc(x.name)}${i==0?" (tú, anfitrión)":""}</li>`).join("");
+  $("lbh").textContent=LB.length<2?"Esperando a más jugadores… (mínimo 2, máximo 4)":LB.length+" jugadores en la sala.";
+  $("hgo").disabled=LB.length<2;
+}
+function lobbyBc(){
+  const names=LB.map(x=>x.name);
+  conns.forEach(c=>{try{if(c.open)c.send({t:"lobby",L:names})}catch(x){}});
+  drawLobby();
+}
+function openRoom(n,tries){
+  const code=makeCode(),p=new Peer(PFX+code,PCFG);
+  p.on("open",()=>{
+    peer=p;mode="host";me=0;started=false;conns=[];LB=[{name:n,pid:"host"}];
+    $("err").textContent="";vis("hform",false);vis("room",true);$("code").textContent=code;drawLobby();
+  });
+  p.on("disconnected",()=>{if(peer===p){try{p.reconnect()}catch(x){}}});
+  p.on("error",e=>{
+    if(e.type=="unavailable-id"&&tries<5){try{p.destroy()}catch(x){}openRoom(n,tries+1);return}
+    if(!peer||peer===p){const t=e.type;if(started){}else{netClose();setMode("host");$("err").textContent="Error de conexión ("+t+")."}}
+  });
+  p.on("connection",c=>{
+    c.on("data",m=>{
+      if(!m)return;
+      if(m.t=="join"){
+        const nm=String(m.name||"").trim().slice(0,14);
+        const no=t=>{try{c.send({t:"no",m:t})}catch(x){}};
+        if(started)return no("La partida ya ha empezado.");
+        if(LB.length>=4)return no("La sala está llena (máximo 4).");
+        if(!nm)return no("Escribe tu nombre.");
+        if(LB.some(x=>x.name.toLowerCase()==nm.toLowerCase()))return no("Ya hay un jugador con ese nombre.");
+        conns.push(c);LB.push({name:nm,pid:c.peer});
+        try{c.send({t:"joined"})}catch(x){}
+        lobbyBc();
+      }else if(m.t=="act"&&S){
+        const i=S.P.findIndex(q=>q.pid==c.peer);if(i>=0)handle(m.a,i);
+      }
+    });
+    c.on("close",()=>onLeave(c.peer));
+  });
+}
+function onLeave(pid){
+  if(!peer)return;
+  conns=conns.filter(c=>c.peer!=pid);
+  if(!started){LB=LB.filter(x=>x.pid!=pid);lobbyBc();return}
+  if(!S)return;
+  const i=S.P.findIndex(p=>p.pid==pid);if(i<0||S.P[i].gone)return;
+  S.P[i].out=true;S.P[i].gone=true;
+  if(S.ph=="win"){bc();return}
+  const alive=S.P.map((p,k)=>k).filter(k=>!S.P[k].out);
+  S.note=S.P[i].name+" se ha desconectado.";
+  if(alive.length<=1){S.win=alive[0];S.ph="win";bc();return}
+  if(S.cur==i){
+    clearTimeout(askT);askT=null;
+    const n=nextIdx();
+    if(n>=0){S.cur=n;S.tb=S.tbs.includes(n);S.ph="roll"}
+    else{endRound();return}
+  }
+  bc();
+}
+$("mk").onclick=()=>{
+  const n=$("hn").value.trim().slice(0,14);unlock();
+  if(!n){$("err").textContent="Escribe tu nombre.";return}
+  $("err").textContent="Creando sala…";myName=n;
+  loadPeer().then(()=>openRoom(n,0)).catch(()=>{$("err").textContent="No se pudo cargar el modo online. Comprueba tu conexión."});
+};
+$("hgo").onclick=()=>{
+  if(LB.length<2||started)return;
+  started=true;unlock();newGame(LB.map(x=>x.name),LB.map(x=>x.pid));bc();
+};
+function lost(){
+  if(!peer)return;
+  netClose();setMode("join");$("err").textContent="Se perdió la conexión con la sala.";
+}
+function onClientMsg(m){
+  if(!m)return;
+  if(m.t=="joined"){mode="join";$("err").textContent="";vis("jform",false);vis("jwait",true)}
+  else if(m.t=="lobby"){$("jl").innerHTML=m.L.map(n=>`<li>${esc(n)}</li>`).join("")}
+  else if(m.t=="no"){netClose();setMode("join");$("err").textContent=m.m}
+  else if(m.t=="S"){mode="join";S=m.S;LV=S.LV;me=S.P.findIndex(p=>p.pid==peer.id);render()}
+}
+$("jb").onclick=()=>{
+  const code=$("jc").value.trim().toUpperCase(),n=$("jn").value.trim().slice(0,14);unlock();
+  if(code.length<4||!n){$("err").textContent="Escribe el código de la sala y tu nombre.";return}
+  $("err").textContent="Conectando…";myName=n;
+  loadPeer().then(()=>{
+    const p=new Peer(undefined,PCFG);peer=p;let ok=false;
+    const tm=setTimeout(()=>{if(!ok){netClose();setMode("join");$("err").textContent="No se pudo conectar con la sala."}},20000);
+    p.on("open",()=>{
+      const c=p.connect(PFX+code,{reliable:true});hostConn=c;
+      c.on("open",()=>c.send({t:"join",name:n}));
+      c.on("data",m=>{ok=true;clearTimeout(tm);onClientMsg(m)});
+      c.on("close",lost);c.on("error",()=>{});
+    });
+    p.on("error",e=>{
+      clearTimeout(tm);const t=e.type;netClose();setMode("join");
+      $("err").textContent=t=="peer-unavailable"?"No existe esa sala. Revisa el código.":"Error de conexión ("+t+").";
+    });
+  }).catch(()=>{$("err").textContent="No se pudo cargar el modo online. Comprueba tu conexión."});
+};
+
+//WD-START
+// ===== Preguntas en directo desde Wikidata (si hay conexión) =====
+const WDE="https://query.wikidata.org/sparql?format=json&query=";
+const L='SERVICE wikibase:label{bd:serviceParam wikibase:language "es,en".';
+const F=(w,x,y,u)=>"SELECT ?a ?b ?s WHERE{"+w+"wikibase:sitelinks ?s."+u+L+"?x rdfs:label ?a."+y+"}}ORDER BY DESC(?s)LIMIT "+x;
+const WQ=[
+{k:"cap",c:0,t:"¿Cuál es la capital de {}?",o:{rev:"¿De qué país es capital {}?"},q:F("?x wdt:P31 wd:Q3624078;wdt:P36 ?y;",250,"?y rdfs:label ?b.","FILTER NOT EXISTS{?x wdt:P576 ?e}")},
+{k:"dir",c:1,t:"¿Quién dirigió la película «{}»?",q:F("?x wdt:P31 wd:Q11424;wdt:P57 ?y;",700,"?y rdfs:label ?b.","FILTER(?s>45)")},
+{k:"fy",c:1,t:"¿En qué año se estrenó la película «{}»?",o:{num:1},q:F("?x wdt:P31 wd:Q11424;wdt:P577 ?t;",500,"","FILTER(?s>45)BIND(YEAR(?t) AS ?b)")},
+{k:"hy",c:2,t:"¿En qué año nació {}?",o:{num:1},q:F("?x wdt:P31 wd:Q5;wdt:P569 ?t;",600,"","FILTER(?s>150)BIND(YEAR(?t) AS ?b)")},
+{k:"hc",c:2,t:"¿En qué país nació {}?",need:1,q:F("?x wdt:P31 wd:Q5;wdt:P19 ?p;",800,"?y rdfs:label ?b.","?p wdt:P17 ?y.FILTER(?s>150)")},
+{k:"bk",c:3,t:"¿Quién escribió «{}»?",q:F("VALUES ?t{wd:Q8261 wd:Q7725634 wd:Q25379}?x wdt:P31 ?t;wdt:P50 ?y;",600,"?y rdfs:label ?b.","FILTER(?s>35)")},
+{k:"pt",c:3,t:"¿Quién pintó «{}»?",q:F("?x wdt:P31 wd:Q3305213;wdt:P170 ?y;",400,"?y rdfs:label ?b.","FILTER(?s>12)")},
+{k:"sym",c:4,t:"¿Cuál es el símbolo químico de este elemento: {}?",q:F("?x wdt:P31 wd:Q11344;wdt:P246 ?b;",130,"","")},
+{k:"atn",c:4,t:"¿Cuál es el número atómico de este elemento: {}?",o:{num:1,offs:[[-10,-8,-5,5,8,10],[-5,-3,-2,2,3,5],[-2,-1,1,2,3]]},q:F("?x wdt:P31 wd:Q11344;wdt:P1086 ?b;",130,"","")},
+{k:"spo",c:5,t:"¿En qué deporte destaca {}?",q:F("?x wdt:P31 wd:Q5;wdt:P641 ?y;",800,"?y rdfs:label ?b.","FILTER(?s>70)")}
+];
+let capSet=null;
+const setWD=m=>{const e=$("wd");if(e)e.textContent=m};
+const badV=x=>!x||/^Q\d+$/.test(x)||x.length>60;
+function clean(rows,num){
+  const m=new Map();
+  for(const[a,b,s]of rows){if(badV(a)||badV(b))continue;const e=m.get(a);if(!e)m.set(a,{b,s,ok:1});else if(e.b!=b)e.ok=0}
+  let out=[...m].filter(([,e])=>e.ok).map(([a,e])=>[a,num?e.b:e.b[0].toUpperCase()+e.b.slice(1),e.s]);
+  if(num)out=out.filter(r=>+r[1]>=1&&+r[1]<=2100);
+  return out.sort((x,y)=>y[2]-x[2]);
+}
+const FL={};
+async function loadQ(w){
+  const ck="wd1_"+w.k;let c=null;
+  try{c=JSON.parse(localStorage.getItem(ck)||"null")}catch(e){}
+  if(c&&Date.now()-c.t<6048e5)return c.r;
+  try{
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);
+    const res=await fetch(WDE+encodeURIComponent(w.q),{headers:{Accept:"application/sparql-results+json"},signal:ac.signal});
+    clearTimeout(tm);
+    if(!res.ok){FL[w.k]="HTTP "+res.status;return c?c.r:null}
+    const j=await res.json(),r=j.results.bindings.map(x=>[x.a.value,x.b.value,+x.s.value]);
+    try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),r}))}catch(e){}
+    return r;
+  }catch(e){FL[w.k]=e&&e.name=="AbortError"?"tiempo agotado":"error de red";return c?c.r:null}
+}
+let okN=0,totN=0,doneN=0;
+function stWD(){
+  const bad=Object.keys(FL).map(k=>k+" ("+FL[k]+")").join(", ");
+  if(doneN<WQ.length)return setWD("🌐 Wikidata: cargando "+doneN+" de "+WQ.length+" listas… ("+totN+" datos)");
+  if(!okN)return setWD("📴 Sin conexión con Wikidata: se usan las preguntas incluidas"+(bad?" — "+bad:""));
+  setWD("🌐 Wikidata: "+okN+" de "+WQ.length+" listas cargadas, "+totN+" datos nuevos"+(bad?". No cargaron: "+bad:""));
+}
+async function addQ(w){
+  const r=await loadQ(w);doneN++;
+  if(!r){FL[w.k]=FL[w.k]||"sin respuesta"}
+  else{
+    delete FL[w.k];
+    let rows=clean(r,w.o&&w.o.num);
+    if(w.need){if(capSet)rows=rows.filter(x=>capSet.has(x[1]));else FL[w.k]="necesita las capitales"}
+    if(rows.length<12){FL[w.k]=FL[w.k]||"pocos datos"}
+    else{
+      if(w.k=="cap")capSet=new Set(rows.map(x=>x[0]));
+      const a1=Math.ceil(rows.length*.2),a2=Math.ceil(rows.length*.6),ch=[rows.slice(0,a1),rows.slice(a1,a2),rows.slice(a2)];
+      G.push({c:w.c,t:w.t,o:w.o||{},wd:1,r:ch.map(l=>l.map(x=>[x[0],x[1]]))});
+      okN++;totN+=rows.length;
+    }
+  }
+  stWD();
+}
+async function initWD(){
+  setWD("🌐 Conectando con Wikidata…");
+  await addQ(WQ[0]);
+  const q=WQ.slice(1);
+  await Promise.all([0,1,2].map(async()=>{while(q.length)await addQ(q.shift())}));
+}
+//WD-END
+initWD();
+</script>
+</body></html>
